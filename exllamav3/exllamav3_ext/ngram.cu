@@ -37,7 +37,7 @@ memory-bound GPU kernel after one non-blocking H2D copy.
 
 */
 
-#define ROW_DIM 160
+#define ROW_DIM 128
 #define MUL1 0x83DCD12Du
 
 int64_t ngram_hash_cpu
