@@ -36,6 +36,15 @@ async def job_results(job, timeout=0):
         # Exceptions may contain prompt text or native pointers. Do not disclose
         # them to clients or record them in the default request log.
         print(f" -- generation failed: {type(exc).__name__}", flush=True)
+        try:
+            import os, time as _time, traceback as _tb
+            _p = os.environ.get("EXL3_ERROR_LOG", "/data/exl3-errors.log")
+            with open(_p, "a", encoding="utf-8") as _f:
+                _f.write(f"=== {_time.strftime("%Y-%m-%d %H:%M:%S")} {type(exc).__name__}: {exc}\n")
+                _f.write(_tb.format_exc())
+            os.chmod(_p, 0o600)
+        except Exception:
+            pass
         raise GenerationFailure() from exc
     finally:
         if not completed:
