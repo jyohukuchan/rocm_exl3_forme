@@ -1578,8 +1578,27 @@ class BlockSparseMLP(BlockSparseMLP_CPU, Module):
                     flat_expert_local = flat_expert_global
                 else:
                     flat_expert_local = flat_expert_global - self.routing_first
-                    valid = (flat_expert_local >= 0) & (flat_expert_local < E)
-                    flat_expert_local = torch.where(valid, flat_expert_local, torch.full_like(flat_expert_local, E))
+                # Out-of-range picks (router bug / uninitialised buffer) fold into a trailing
+                # sentinel bucket (id == E) so torch.bincount never sees a negative or >= num_ex
+                # id; mirrors localize_expert_ids(), which the other two paths already use.
+                valid = (flat_expert_local >= 0) & (flat_expert_local < E)
+                if not valid.all():
+                    bad = flat_expert_global[~valid]
+                    raise AssertionError(
+                        "out-of-range expert id: num_local_experts=%r num_experts=%r "
+                        "routing_first=%r E=%r dtype=%r shape=%r n_bad=%r bad=%r"
+                        % (
+                            self.num_local_experts,
+                            self.num_experts,
+                            self.routing_first,
+                            E,
+                            flat_expert_global.dtype,
+                            tuple(flat_expert_global.shape),
+                            int(bad.numel()),
+                            bad.cpu().tolist()[:32],
+                        )
+                    )
+                flat_expert_local = torch.where(valid, flat_expert_local, torch.full_like(flat_expert_local, E))
 
                 # Group once by local expert id (including sentinel for expert-P mode)
                 order = flat_expert_local.argsort()
