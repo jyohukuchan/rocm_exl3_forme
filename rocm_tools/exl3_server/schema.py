@@ -31,7 +31,7 @@ except ImportError:  # pragma: no cover - useful when loaded as a standalone fil
     validate_tool_choice = None
 
 
-_PARAMETER_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]{0,63}$")
+_PARAMETER_NAME = re.compile(r"^[A-Za-z_-][A-Za-z0-9_.-]{0,63}$")
 _SUPPORTED_RESPONSE_FORMATS = {"json_object", "json_schema"}
 _MAX_PARALLEL_TOOL_CALLS = 8
 
