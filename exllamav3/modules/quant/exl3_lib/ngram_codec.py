@@ -18,7 +18,7 @@ TODO: CUDA kernels for this
 from __future__ import annotations
 import torch
 
-ROW_DIM = 160
+ROW_DIM = 128
 MUL1 = 0x83DCD12D
 
 
